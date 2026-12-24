@@ -1,0 +1,2175 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>រីករាយថ្ងៃបុណ្យណូអែល! - Merry Christmas!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --bg-gradient: radial-gradient(ellipse at bottom, #162235 0%, #07090e 100%);
+            --text-main: #ffffff;
+            --text-sub: #cbd5e1;
+            --card-bg: rgba(15, 23, 42, 0.78);
+            --card-border: rgba(251, 191, 36, 0.35);
+            --box-bg: rgba(10, 15, 28, 0.88);
+            --badge-bg: rgba(127, 29, 29, 0.65);
+            --badge-text: #fde68a;
+            --snow-ground-1: #e2e8f0;
+            --snow-ground-2: #cbd5e1;
+            --snow-ground-stroke: rgba(148, 163, 184, 0.5);
+        }
+
+        body.cambodia-day {
+            --bg-gradient: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 55%, #f1f5f9 100%);
+            --text-main: #0f172a;
+            --text-sub: #334155;
+            --card-bg: rgba(255, 255, 255, 0.92);
+            --card-border: rgba(217, 119, 6, 0.4);
+            --box-bg: rgba(241, 245, 249, 0.96);
+            --badge-bg: rgba(220, 38, 38, 0.14);
+            --badge-text: #b91c1c;
+            --snow-ground-1: #ffffff;
+            --snow-ground-2: #e2e8f0;
+            --snow-ground-stroke: rgba(2, 132, 199, 0.35);
+        }
+
+        body {
+            font-family: 'Kantumruy Pro', 'Khmer OS Siemreap', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.8s ease, color 0.8s ease;
+        }
+
+        /* Canvas ព្រិលធ្លាក់ */
+        #snowCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 8;
+        }
+
+        /* ==========================================
+           តាណូអែល និងរមាំង (ហោះចុះដាក់កាដូ ហើយចេញពីផ្ទាំង)
+           ========================================== */
+        .santa-fly-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: clamp(320px, 46vw, 520px);
+            z-index: 16;
+            pointer-events: none;
+            opacity: 0;
+            transform: translate3d(-120%, 10vh, 0);
+            will-change: transform, opacity;
+        }
+
+        .santa-fly-wrapper.is-flying {
+            animation: santaDeliverGift 15s cubic-bezier(0.37, 0, 0.63, 1) forwards;
+        }
+
+        .santa-bob {
+            animation: santaWaveBob 2.2s ease-in-out infinite;
+            filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.5));
+        }
+
+        @keyframes santaDeliverGift {
+            0% {
+                opacity: 0;
+                transform: translate3d(-115%, 10vh, 0) scale(0.88) rotate(-5deg);
+            }
+            8% {
+                opacity: 1;
+            }
+            28% {
+                transform: translate3d(2vw, 42vh, 0) scale(1.03) rotate(6deg);
+            }
+            40% {
+                transform: translate3d(5vw, 44vh, 0) scale(1.05) rotate(0deg);
+            }
+            48% {
+                transform: translate3d(7vw, 42vh, 0) scale(1.05) rotate(-3deg);
+            }
+            72% {
+                transform: translate3d(48vw, 8vh, 0) scale(1.0) rotate(-6deg);
+            }
+            92% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: translate3d(118vw, -6vh, 0) scale(0.88) rotate(-4deg);
+            }
+        }
+
+        @keyframes santaWaveBob {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        @keyframes rudolphGlow {
+            0%, 100% { opacity: 1; filter: drop-shadow(0 0 8px #ef4444); }
+            50% { opacity: 0.6; filter: drop-shadow(0 0 16px #ff2222); }
+        }
+
+        .rudolph-nose {
+            animation: rudolphGlow 0.9s ease-in-out infinite;
+        }
+
+        @keyframes legRunA {
+            0%, 100% { transform: rotate(-14deg); }
+            50% { transform: rotate(16deg); }
+        }
+        @keyframes legRunB {
+            0%, 100% { transform: rotate(14deg); }
+            50% { transform: rotate(-14deg); }
+        }
+        .deer-leg-a {
+            transform-box: fill-box;
+            transform-origin: top center;
+            animation: legRunA 0.75s ease-in-out infinite;
+        }
+        .deer-leg-b {
+            transform-box: fill-box;
+            transform-origin: top center;
+            animation: legRunB 0.75s ease-in-out infinite;
+        }
+
+        /* កាដូដែលតាណូអែលទម្លាក់ចុះមកជិតដើមគ្រីស្មាស */
+        .dropped-gift {
+            position: fixed;
+            left: clamp(136px, 22vw, 255px);
+            top: 48vh;
+            width: clamp(36px, 5vw, 52px);
+            z-index: 15;
+            pointer-events: none;
+            opacity: 0;
+            filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+        }
+
+        .dropped-gift.is-dropping {
+            animation: giftDropToTree 4.5s ease-in forwards;
+        }
+
+        @keyframes giftDropToTree {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(0.75) rotate(-10deg);
+            }
+            28% {
+                opacity: 1;
+                transform: translateY(34vh) scale(1) rotate(6deg);
+            }
+            38% {
+                transform: translateY(31vh) scale(1.03) rotate(-2deg);
+            }
+            46% {
+                transform: translateY(34vh) scale(1) rotate(0deg);
+            }
+            88% {
+                opacity: 1;
+                transform: translateY(34vh) scale(1) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(34vh) scale(0.95) rotate(0deg);
+            }
+        }
+
+        /* ផ្នែកកណ្តាល៖ ចំណងជើង និង នាឡិការាប់ថយក្រោយ (ផ្ទាំងទី១) */
+        .center-stage {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 680px;
+            padding: 16px;
+            text-align: center;
+            margin-bottom: 11vh;
+            transition: opacity 0.45s ease, transform 0.45s ease;
+        }
+
+        .center-stage.hidden-view {
+            opacity: 0;
+            transform: scale(0.95);
+            pointer-events: none;
+            position: absolute;
+        }
+
+        .title-clock-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: clamp(0.75rem, 2.3vw, 0.9rem);
+            font-weight: 700;
+            background: var(--box-bg);
+            color: #fbbf24;
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            margin-top: 6px;
+            margin-bottom: 4px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        body.cambodia-day .title-clock-badge {
+            color: #b45309;
+        }
+
+        /* ==========================================
+           ផ្ទាំងទី២៖ បង្ហាញទម្រង់បំពេញព័ត៌មាន
+           ========================================== */
+        .second-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 12;
+            width: 100%;
+            height: 100%;
+            padding: 14px 14px 28px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            opacity: 0;
+            transition: opacity 0.45s ease;
+            overflow-y: auto;
+        }
+
+        .second-screen.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .second-header {
+            text-align: center;
+            z-index: 14;
+            margin-top: 2px;
+            margin-bottom: 10px;
+        }
+
+        .second-kh-title {
+            font-size: clamp(1.5rem, 5.2vw, 2.3rem);
+            font-weight: 800;
+            background: linear-gradient(90deg, #ca8a04, #fef08a, #d97706, #fde047);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .second-en-title {
+            font-family: 'Georgia', 'Times New Roman', cursive, serif;
+            font-style: italic;
+            font-size: clamp(1.25rem, 4.4vw, 1.9rem);
+            font-weight: 700;
+            color: #ef4444;
+        }
+
+        .form-reveal-box {
+            width: 100%;
+            max-width: 500px;
+            background: var(--card-bg);
+            border: 1.5px solid var(--card-border);
+            border-radius: 22px;
+            padding: 16px 18px;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(14px);
+            z-index: 14;
+            opacity: 0;
+            transform: translateY(18px);
+            pointer-events: none;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        .form-reveal-box.visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .form-heading {
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .form-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 10px;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-sub);
+            margin-bottom: 4px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            background: var(--box-bg);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.88rem;
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: #f59e0b;
+        }
+
+        .card-style-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .style-chip {
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 999px;
+            padding: 6px 8px;
+            font-family: inherit;
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+            color: #ffffff;
+            opacity: 0.82;
+            transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .style-chip.active {
+            opacity: 1;
+            transform: scale(1.02);
+            box-shadow: 0 0 0 2px #fbbf24;
+        }
+
+        .chip-red { background: #b91c1c; }
+        .chip-green { background: #065f46; }
+        .chip-gold { background: #b45309; }
+
+        .submit-row {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        .btn-receive-wish {
+            flex: 1 1 180px;
+            border: none;
+            border-radius: 999px;
+            padding: 10px 18px;
+            background: linear-gradient(90deg, #dc2626, #f59e0b);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(220, 38, 38, 0.35);
+        }
+
+        .btn-back-small {
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            border-radius: 999px;
+            padding: 10px 14px;
+            background: var(--box-bg);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .status-msg {
+            margin-top: 8px;
+            font-size: 0.78rem;
+            text-align: center;
+            color: #34d399;
+            font-weight: 600;
+            min-height: 18px;
+        }
+
+        body.cambodia-day .status-msg {
+            color: #047857;
+        }
+
+        /* ==========================================
+           ផ្ទាំងទី៣៖ សំបុត្រជូនពរដែលអាចចុចបើកបាន + រចនាបទផ្កា & គ្រីស្មាសថ្មី
+           ========================================== */
+        .third-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 14;
+            width: 100%;
+            height: 100%;
+            padding: 14px 16px 28px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            overflow-y: auto;
+        }
+
+        .third-screen.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .third-top-bar {
+            width: 100%;
+            max-width: 620px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            z-index: 16;
+            margin-bottom: 6px;
+        }
+
+        .third-corner-note {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: #fde047;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: 5px 12px;
+            border-radius: 999px;
+            backdrop-filter: blur(8px);
+        }
+
+        body.cambodia-day .third-corner-note {
+            color: #b45309;
+        }
+
+        .third-header {
+            text-align: center;
+            z-index: 15;
+            margin-bottom: 10px;
+        }
+
+        .envelope-stage {
+            width: 100%;
+            max-width: 440px;
+            z-index: 16;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .envelope-hint {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--text-sub);
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        /* ប្រអប់ស្រោមសំបុត្រតាមពណ៌ដែលជ្រើស + ក្បាច់ផ្កា និងផ្កាយបន្ថែម */
+        .envelope-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 340px;
+            height: 215px;
+            border-radius: 16px;
+            cursor: pointer;
+            --env-main: #b91c1c;
+            --env-dark: #7f1d1d;
+            --env-light: #ef4444;
+            --env-trim: #fbbf24;
+            --env-petal: #fda4af;
+            --env-petal-core: #fef08a;
+            --env-glow: rgba(251, 191, 36, 0.28);
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4), 0 0 24px var(--env-glow);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .envelope-wrapper:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 18px 34px rgba(0, 0, 0, 0.45), 0 0 32px var(--env-glow);
+        }
+
+        .envelope-wrapper.theme-green {
+            --env-main: #047857;
+            --env-dark: #064e3b;
+            --env-light: #10b981;
+            --env-trim: #6ee7b7;
+            --env-petal: #fbcfe8;
+            --env-petal-core: #fde047;
+            --env-glow: rgba(110, 231, 183, 0.28);
+        }
+
+        .envelope-wrapper.theme-gold {
+            --env-main: #b45309;
+            --env-dark: #78350f;
+            --env-light: #d97706;
+            --env-trim: #fde047;
+            --env-petal: #fecdd3;
+            --env-petal-core: #fffbeb;
+            --env-glow: rgba(253, 224, 71, 0.32);
+        }
+
+        .envelope-back {
+            position: absolute;
+            inset: 0;
+            background: var(--env-dark);
+            border: 2px solid var(--env-trim);
+            border-radius: 16px;
+        }
+
+        .envelope-letter {
+            position: absolute;
+            left: 6%;
+            right: 6%;
+            bottom: 8px;
+            height: 175px;
+            background: #fffbeb;
+            color: #1e293b;
+            border-radius: 12px;
+            border: 1.5px solid var(--env-trim);
+            padding: 12px 14px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+            transform: translateY(0);
+            opacity: 0;
+            z-index: 2;
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+            overflow-y: auto;
+        }
+
+        .envelope-wrapper.is-open .envelope-letter {
+            transform: translateY(-115px);
+            opacity: 1;
+            z-index: 5;
+            height: auto;
+            min-height: 225px;
+            max-height: 310px;
+        }
+
+        .envelope-front-x {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+        }
+
+        .envelope-front-x svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .envelope-decor-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 4;
+            pointer-events: none;
+            transition: opacity 0.35s ease, transform 0.45s ease;
+        }
+
+        .envelope-decor-layer svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        @keyframes floralTwinkle {
+            0%, 100% { transform: scale(1); opacity: 0.92; }
+            50% { transform: scale(1.08); opacity: 1; }
+        }
+
+        .floral-sparkle {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: floralTwinkle 2.4s ease-in-out infinite;
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 115px;
+            z-index: 5;
+            transform-origin: top center;
+            transition: transform 0.45s ease, z-index 0.45s ease;
+            pointer-events: none;
+        }
+
+        .envelope-flap svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .envelope-wrapper.is-open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .envelope-wrapper.is-open .envelope-decor-layer {
+            opacity: 0.25;
+        }
+
+        .letter-badge {
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #b91c1c;
+            text-align: center;
+            margin-bottom: 6px;
+        }
+
+        .envelope-wrapper.theme-green .letter-badge {
+            color: #065f46;
+        }
+
+        .envelope-wrapper.theme-gold .letter-badge {
+            color: #92400e;
+        }
+
+        .letter-recipient {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 6px;
+            border-bottom: 1px dashed rgba(15, 23, 42, 0.2);
+            padding-bottom: 4px;
+        }
+
+        .letter-wish-body {
+            font-size: 0.82rem;
+            line-height: 1.55;
+            color: #1e293b;
+        }
+
+        .letter-footer-sign {
+            margin-top: 8px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-align: right;
+            color: #b45309;
+        }
+
+        .third-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 14px;
+            width: 100%;
+        }
+
+        .btn-open-letter {
+            border: none;
+            border-radius: 999px;
+            padding: 9px 18px;
+            background: linear-gradient(90deg, #16a34a, #059669);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+        }
+
+        .top-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 16px;
+            border-radius: 999px;
+            background: var(--badge-bg);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: var(--badge-text);
+            font-size: clamp(0.72rem, 2.5vw, 0.88rem);
+            font-weight: 600;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+            backdrop-filter: blur(6px);
+        }
+
+        .khmer-title {
+            font-size: clamp(2rem, 6.5vw, 3.6rem);
+            font-weight: 800;
+            line-height: 1.25;
+            background: linear-gradient(90deg, #ca8a04, #fef08a, #d97706, #fde047, #b45309);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.22));
+            margin-bottom: 4px;
+        }
+
+        .english-title {
+            font-family: 'Georgia', 'Times New Roman', cursive, serif;
+            font-style: italic;
+            font-size: clamp(1.65rem, 5vw, 2.9rem);
+            font-weight: 700;
+            color: #ef4444;
+            text-shadow: 0 2px 12px rgba(239, 68, 68, 0.35);
+            margin-bottom: 22px;
+        }
+
+        /* ប្រអប់រាប់ថយក្រោយ */
+        .countdown-panel {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: clamp(14px, 3.5vw, 24px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.22);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: background 0.8s ease, border-color 0.8s ease;
+        }
+
+        .countdown-label {
+            font-size: clamp(0.8rem, 2.6vw, 0.98rem);
+            color: var(--text-sub);
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+
+        .time-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: clamp(8px, 2vw, 14px);
+        }
+
+        .time-item {
+            background: var(--box-bg);
+            border-radius: 16px;
+            padding: clamp(10px, 2.5vw, 16px) 6px;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            transition: transform 0.2s ease, background 0.8s ease;
+        }
+
+        .time-item:nth-child(1) { border-color: rgba(245, 158, 11, 0.5); }
+        .time-item:nth-child(2) { border-color: rgba(239, 68, 68, 0.5); }
+        .time-item:nth-child(3) { border-color: rgba(16, 185, 129, 0.5); }
+        .time-item:nth-child(4) { border-color: rgba(56, 189, 248, 0.5); }
+
+        .time-num {
+            font-size: clamp(1.45rem, 4.8vw, 2.4rem);
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        .num-days { color: #f59e0b; }
+        .num-hours { color: #ef4444; }
+        .num-mins { color: #10b981; }
+        .num-secs { color: #0284c7; }
+
+        .time-unit {
+            font-size: clamp(0.68rem, 2.1vw, 0.85rem);
+            color: var(--text-sub);
+            margin-top: 5px;
+            font-weight: 500;
+        }
+
+        .cambodia-status {
+            margin-top: 12px;
+            font-size: 0.78rem;
+            color: var(--text-sub);
+            font-weight: 600;
+        }
+
+        /* គំនរព្រិលធ្លាក់លើដីនៅបាតផ្ទៃ */
+        .snow-ground {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: clamp(78px, 14vh, 130px);
+            z-index: 6;
+            pointer-events: none;
+            filter: drop-shadow(0 -4px 10px rgba(0, 0, 0, 0.12));
+        }
+
+        /* ដើមគ្រីស្មាសនៅខាងឆ្វេង និង មនុស្សទឹកកកនៅខាងស្តាំ */
+        .decor-left {
+            position: fixed;
+            bottom: clamp(24px, 4.5vh, 46px);
+            left: clamp(6px, 3vw, 48px);
+            width: clamp(145px, 26vw, 275px);
+            z-index: 7;
+            pointer-events: auto;
+            cursor: pointer;
+            filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.35));
+            transition: transform 0.35s ease, width 0.35s ease;
+        }
+
+        .decor-left.tree-large-s2 {
+            width: clamp(170px, 34vw, 330px);
+            z-index: 13;
+        }
+
+        .decor-left:active {
+            transform: scale(0.97);
+        }
+
+        .decor-right {
+            position: fixed;
+            bottom: clamp(26px, 4.8vh, 48px);
+            right: clamp(8px, 3.5vw, 56px);
+            width: clamp(105px, 19vw, 195px);
+            z-index: 13;
+            pointer-events: none;
+            filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.3));
+        }
+
+        /* ចលនាភ្លើងភ្លឹបភ្លែត និងផ្កាយ */
+        @keyframes starGlow {
+            0%, 100% { transform: scale(1); opacity: 0.95; }
+            50% { transform: scale(1.14); opacity: 1; }
+        }
+
+        .tree-star {
+            transform-origin: 150px 38px;
+            animation: starGlow 2s infinite ease-in-out;
+        }
+
+        @keyframes bulbBlink {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.28; transform: scale(0.8); }
+        }
+
+        .bulb-a { animation: bulbBlink 1.3s infinite ease-in-out; }
+        .bulb-b { animation: bulbBlink 1.7s infinite ease-in-out 0.4s; }
+        .bulb-c { animation: bulbBlink 1.5s infinite ease-in-out 0.8s; }
+
+        @media (max-width: 480px) {
+            .center-stage {
+                margin-bottom: 22vh;
+            }
+            .santa-fly-wrapper {
+                width: 310px;
+            }
+            .dropped-gift {
+                left: 118px;
+                top: 48vh;
+            }
+            .decor-left {
+                width: 142px;
+                left: 4px;
+                bottom: 26px;
+            }
+            .decor-left.tree-large-s2 {
+                width: 175px;
+            }
+            .decor-right {
+                width: 104px;
+                right: 6px;
+                bottom: 28px;
+            }
+            .envelope-wrapper {
+                max-width: 295px;
+                height: 195px;
+            }
+        }
+
+        /* ផ្ទាំងទី៤៖ បាល់ព្រិលវេទមន្ត (បន្ថែមថ្មី ដោយមិនប៉ះពាល់ស្ទីលដើម) */
+        .snowglobe-entry {
+            margin-top: 18px;
+            padding: 11px 18px;
+            border: 1px solid rgba(125, 211, 252, .65);
+            border-radius: 999px;
+            color: #e0f2fe;
+            background: linear-gradient(135deg, rgba(14, 116, 144, .88), rgba(30, 64, 175, .88));
+            box-shadow: 0 0 22px rgba(56, 189, 248, .28);
+            font: inherit;
+            font-weight: 800;
+            cursor: pointer;
+            animation: globeEntryGlow 2.2s ease-in-out infinite;
+        }
+        @keyframes globeEntryGlow { 50% { box-shadow: 0 0 30px rgba(125, 211, 252, .72); transform: translateY(-2px); } }
+        .snowglobe-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 25;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            overflow-y: auto;
+            padding: 18px 16px 35px;
+            background: radial-gradient(ellipse at 50% 38%, rgba(30, 64, 100, .88), rgba(3, 8, 20, .97) 72%);
+            color: #f8fafc;
+        }
+        .snowglobe-screen.active { display: flex; animation: globeScreenIn .45s ease both; }
+        @keyframes globeScreenIn { from { opacity: 0; } to { opacity: 1; } }
+        .snowglobe-top { width: 100%; max-width: 620px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+        .snowglobe-title { margin: 25px 0 8px; text-align:center; color:#fde68a; font-size:clamp(1.35rem, 4vw, 2rem); font-weight:900; text-shadow:0 0 18px rgba(250,204,21,.35); }
+        .snowglobe-subtitle { color:#cbd5e1; text-align:center; font-size:.9rem; margin-bottom:18px; }
+        .magic-globe-wrap { position:relative; width:min(78vw, 330px); aspect-ratio:1; margin: 5px auto 20px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+        .magic-globe {
+            position:absolute; inset:0; overflow:hidden; border-radius:50%;
+            border: 3px solid rgba(219, 234, 254, .9);
+            background: radial-gradient(circle at 32% 22%, rgba(255,255,255,.48), rgba(186,230,253,.13) 25%, rgba(30,64,175,.17) 62%, rgba(255,255,255,.20));
+            box-shadow: inset -16px -18px 34px rgba(2,6,23,.35), inset 12px 10px 26px rgba(255,255,255,.22), 0 0 35px rgba(125,211,252,.35), 0 20px 45px rgba(0,0,0,.35);
+            backdrop-filter: blur(2px);
+        }
+        .magic-globe::before { content:""; position:absolute; inset:5% 13% 53% 9%; border-radius:50%; background:linear-gradient(135deg,rgba(255,255,255,.52),rgba(255,255,255,0) 70%); transform:rotate(-25deg); z-index:5; pointer-events:none; }
+        .globe-scenery { position:absolute; inset:0; animation: sceneryFloat 5s ease-in-out infinite; transform-origin:50% 80%; }
+        @keyframes sceneryFloat { 0%,100%{transform:translateY(0) rotate(-1deg)} 50%{transform:translateY(-5px) rotate(1deg)} }
+        .globe-moon { position:absolute; width:35px; height:35px; border-radius:50%; background:#fff7cc; box-shadow:0 0 22px #fde68a; top:17%; right:23%; animation:moonPulse 3s ease-in-out infinite; }
+        @keyframes moonPulse { 50%{box-shadow:0 0 36px 9px rgba(253,230,138,.55)} }
+        .globe-tree { position:absolute; left:23%; bottom:17%; width:0; height:0; border-left:48px solid transparent; border-right:48px solid transparent; border-bottom:145px solid #087443; filter:drop-shadow(0 4px 4px rgba(0,0,0,.25)); animation:treeSway 3.8s ease-in-out infinite; transform-origin:50% 100%; }
+        .globe-tree::before,.globe-tree::after { content:""; position:absolute; left:-38px; border-left:38px solid transparent; border-right:38px solid transparent; border-bottom:105px solid #0a9658; }
+        .globe-tree::before { top:38px; left:-38px; } .globe-tree::after { top:78px; left:-29px; border-left-width:29px; border-right-width:29px; border-bottom-width:78px; border-bottom-color:#13a66a; }
+        @keyframes treeSway { 0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)} }
+        .globe-star { position:absolute; top:-12px; left:-12px; color:#facc15; font-size:28px; text-shadow:0 0 14px #facc15; animation:starTwinkle 1.5s infinite alternate; }
+        @keyframes starTwinkle { to{transform:scale(1.22) rotate(12deg);opacity:.7} }
+        .globe-snowman { position:absolute; right:19%; bottom:16%; width:61px; height:83px; animation:snowmanBob 2.8s ease-in-out infinite; }
+        .globe-snowman .body { position:absolute; bottom:0; left:5px; width:52px; height:52px; border-radius:50%; background:linear-gradient(135deg,#fff,#cbd5e1); box-shadow:inset -5px -5px 10px #94a3b8; }
+        .globe-snowman .head { position:absolute; top:0; left:14px; width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,#fff,#dbeafe); box-shadow:inset -3px -3px 7px #94a3b8; }
+        .globe-snowman .head::before { content:"• •"; position:absolute; top:8px; left:7px; color:#1e293b; font-size:12px; letter-spacing:2px; }
+        .globe-snowman .head::after { content:""; position:absolute; top:17px; left:17px; border-left:9px solid #f97316; border-top:3px solid transparent; border-bottom:3px solid transparent; }
+        @keyframes snowmanBob { 0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-7px) rotate(3deg)} }
+        .globe-ground { position:absolute; bottom:-5%; left:-8%; width:116%; height:27%; border-radius:50% 50% 0 0; background:linear-gradient(#f8fafc,#94a3b8); box-shadow:0 -5px 18px rgba(255,255,255,.3); }
+        .globe-flake { position:absolute; top:-12%; width:6px; height:6px; border-radius:50%; background:#fff; box-shadow:0 0 8px 2px rgba(255,255,255,.8); opacity:.9; animation:globeFall linear infinite; pointer-events:none; }
+        @keyframes globeFall { 0%{transform:translate3d(0,-10px,0) rotate(0);opacity:0} 12%{opacity:1} 88%{opacity:.9} 100%{transform:translate3d(var(--drift),350px,0) rotate(240deg);opacity:0} }
+        .magic-globe.shake .globe-scenery { animation:globeShake .55s ease-in-out 2; }
+        .magic-globe.shake .globe-flake { animation-duration:1.1s !important; }
+        @keyframes globeShake { 0%,100%{transform:translateX(0) rotate(0)}20%{transform:translateX(-9px) rotate(-4deg)}40%{transform:translateX(8px) rotate(4deg)}60%{transform:translateX(-7px) rotate(-3deg)}80%{transform:translateX(6px) rotate(3deg)} }
+        .globe-base { position:absolute; z-index:2; left:14%; right:14%; bottom:-5%; height:38px; border-radius:10px 10px 18px 18px; background:linear-gradient(90deg,#78350f,#fbbf24 22%,#92400e 50%,#fbbf24 78%,#78350f); border:2px solid #fde68a; box-shadow:0 12px 22px rgba(0,0,0,.45); }
+        .globe-base::after { content:"✦ MERRY CHRISTMAS ✦"; display:block; text-align:center; line-height:32px; font-size:10px; font-weight:900; color:#fff7cc; letter-spacing:1px; }
+        .snowglobe-controls { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:10px; }
+        .snowglobe-controls button { border:1px solid rgba(191,219,254,.45); border-radius:999px; padding:10px 17px; color:#f8fafc; background:rgba(30,64,175,.45); font:inherit; font-weight:800; cursor:pointer; }
+        .snowglobe-controls .globe-back { background:linear-gradient(135deg,#047857,#059669); }
+        @media (prefers-reduced-motion: reduce) { .globe-scenery,.globe-snowman,.globe-tree,.globe-flake,.globe-moon,.globe-star,.snowglobe-entry { animation-duration:8s !important; } }
+
+        /* ===== មុខងារថ្មី៖ សំបុត្រពេញ ព្រិលប្រមូល ជូនពរច្រើននាក់ ===== */
+        .snow-ground { display: none; }
+        #snowPile { position: fixed; left: 0; bottom: 0; width: 100%; height: 150px; z-index: 6; pointer-events: none; }
+        .letter-modal { position: fixed; inset: 0; z-index: 30; display: none; align-items: center; justify-content: center; padding: 18px; background: rgba(2, 6, 23, .72); }
+        .letter-modal.active { display: flex; animation: globeScreenIn .35s ease both; }
+        .letter-sheet { width: 100%; max-width: 520px; max-height: 88vh; max-height: 88dvh; overflow-y: auto; background: #fffbeb; color: #1e293b; border: 2px solid #fbbf24; border-radius: 18px; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,.5); }
+        .letter-sheet .letter-badge { font-size: .95rem; }
+        .letter-sheet .letter-recipient { font-size: .95rem; }
+        .letter-sheet .letter-wish-body { font-size: .95rem; line-height: 1.95; white-space: pre-line; }
+        .letter-sheet .letter-footer-sign { font-size: .88rem; }
+        .letter-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+        .letter-actions button { border: none; border-radius: 999px; padding: 9px 15px; background: #065f46; color: #fff; font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; }
+        .second-screen > * { flex-shrink: 0; }
+            .third-top-bar, .snowglobe-top { justify-content: center; }
+        .bulk-box { margin-top: 10px; font-size: .84rem; color: var(--text-main); }
+        .bulk-box summary { cursor: pointer; font-size: 1.3rem; text-align: center; list-style: none; }
+        .bulk-box summary::-webkit-details-marker { display: none; }
+        .bulk-box textarea { margin: 8px 0; min-height: 90px; resize: vertical; }
+        .bulk-item { margin-top: 8px; padding: 10px; border-radius: 12px; background: var(--box-bg); }
+        .bulk-item p { white-space: pre-line; max-height: 130px; overflow-y: auto; margin-bottom: 8px; line-height: 1.7; }
+        .bulk-item button { border: none; border-radius: 999px; padding: 9px 15px; background: #065f46; color: #fff; font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <!-- ព្រិលធ្លាក់ -->
+    <canvas id="snowCanvas"></canvas>
+
+    <!-- តាណូអែល និងរមាំងហោះចុះដាក់កាដូ (ធំ ស្អាត ហោះយឺតៗ) -->
+    <div id="santaFlyer" class="santa-fly-wrapper" aria-hidden="true">
+        <div class="santa-bob">
+            <svg viewBox="0 0 540 205" width="100%" height="auto">
+                <defs>
+                    <linearGradient id="sleighBody" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#ef4444" />
+                        <stop offset="55%" stop-color="#b91c1c" />
+                        <stop offset="100%" stop-color="#7f1d1d" />
+                    </linearGradient>
+                    <linearGradient id="goldTrim" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#fef08a" />
+                        <stop offset="50%" stop-color="#f59e0b" />
+                        <stop offset="100%" stop-color="#b45309" />
+                    </linearGradient>
+                    <linearGradient id="deerCoat" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#d97706" />
+                        <stop offset="65%" stop-color="#92400e" />
+                        <stop offset="100%" stop-color="#78350f" />
+                    </linearGradient>
+                    <linearGradient id="deerCoatDark" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#b45309" />
+                        <stop offset="100%" stop-color="#451a03" />
+                    </linearGradient>
+                </defs>
+
+                <circle cx="24" cy="132" r="5" fill="#fef08a" opacity="0.9" />
+                <circle cx="48" cy="116" r="3.5" fill="#fde047" opacity="0.75" />
+                <circle cx="14" cy="148" r="2.8" fill="#ffffff" opacity="0.65" />
+                <circle cx="68" cy="140" r="3" fill="#fbbf24" opacity="0.85" />
+
+                <path d="M 205 104 Q 275 118 338 92" fill="none" stroke="url(#goldTrim)" stroke-width="2.4" />
+                <path d="M 205 110 Q 305 128 430 82" fill="none" stroke="#ef4444" stroke-width="2" />
+
+                <path d="M 74 152 Q 135 162 214 148 Q 228 144 224 130" fill="none" stroke="url(#goldTrim)" stroke-width="5.5" stroke-linecap="round" />
+                <path d="M 102 153 L 112 132 M 176 151 L 168 132" stroke="url(#goldTrim)" stroke-width="4" stroke-linecap="round" />
+
+                <path d="M 76 94 L 90 134 L 194 134 Q 214 132 216 106 L 192 106 Q 186 118 164 118 L 122 118 L 106 90 Z" fill="url(#sleighBody)" stroke="url(#goldTrim)" stroke-width="3.5" stroke-linejoin="round" />
+                <path d="M 88 106 L 196 106" stroke="#fde047" stroke-width="2" stroke-dasharray="6 4" opacity="0.8" />
+
+                <ellipse cx="110" cy="92" rx="22" ry="26" fill="#7f1d1d" stroke="#450a0a" stroke-width="1.5" />
+                <rect x="92" y="64" width="16" height="16" rx="2" fill="#f59e0b" />
+                <rect x="98" y="64" width="4" height="16" fill="#fef08a" />
+                <rect x="108" y="58" width="15" height="18" rx="2" fill="#10b981" />
+                <rect x="114" y="58" width="3" height="18" fill="#ffffff" />
+                <rect x="122" y="68" width="13" height="14" rx="2" fill="#38bdf8" />
+
+                <rect x="136" y="88" width="34" height="30" rx="11" fill="#dc2626" />
+                <rect x="136" y="106" width="34" height="5" fill="#1e293b" />
+                <rect x="149" y="104" width="8" height="8" rx="1" fill="#fbbf24" />
+                <path d="M 164 93 L 184 72" stroke="#dc2626" stroke-width="8" stroke-linecap="round" />
+                <circle cx="187" cy="69" r="5.5" fill="#ffffff" />
+                <circle cx="153" cy="74" r="14.5" fill="#fed7aa" />
+                <circle cx="158" cy="71" r="1.8" fill="#1e293b" />
+                <circle cx="161" cy="75" r="2.2" fill="#f87171" opacity="0.65" />
+                <path d="M 141 77 Q 152 99 167 82 Q 160 88 153 84 Q 147 88 141 77 Z" fill="#ffffff" />
+                <path d="M 147 77 Q 154 74 162 78" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" />
+                <path d="M 137 68 Q 153 42 170 66 Z" fill="#dc2626" />
+                <rect x="136" y="64" width="34" height="6" rx="3" fill="#ffffff" />
+                <circle cx="172" cy="65" r="5" fill="#ffffff" />
+
+                <g transform="translate(262, 50)">
+                    <path class="deer-leg-b" d="M 22 60 L 8 92" stroke="#5c3a21" stroke-width="5" stroke-linecap="round" />
+                    <path class="deer-leg-a" d="M 34 62 L 22 96" stroke="#78350f" stroke-width="5.5" stroke-linecap="round" />
+                    <path class="deer-leg-b" d="M 56 60 L 72 88" stroke="#5c3a21" stroke-width="5" stroke-linecap="round" />
+                    <path class="deer-leg-a" d="M 68 58 L 86 78" stroke="#78350f" stroke-width="5.5" stroke-linecap="round" />
+                    <ellipse cx="46" cy="52" rx="33" ry="15" fill="url(#deerCoatDark)" />
+                    <path d="M 68 44 L 82 22 L 94 26 L 80 50 Z" fill="url(#deerCoatDark)" />
+                    <path d="M 64 46 L 82 32" stroke="#dc2626" stroke-width="4" stroke-linecap="round" />
+                    <circle cx="77" cy="40" r="3.2" fill="#fbbf24" />
+                    <ellipse cx="92" cy="23" rx="13" ry="8.5" fill="url(#deerCoatDark)" />
+                    <path d="M 81 17 L 75 2 M 78 10 L 70 7 M 86 15 L 89 1 M 88 8 L 96 6" stroke="#451a03" stroke-width="2.6" stroke-linecap="round" fill="none" />
+                    <circle cx="96" cy="21" r="2" fill="#0f172a" />
+                    <circle cx="103" cy="24" r="2.8" fill="#1e293b" />
+                </g>
+
+                <g transform="translate(362, 38)">
+                    <path class="deer-leg-a" d="M 24 64 L 6 100" stroke="#713f12" stroke-width="5.5" stroke-linecap="round" />
+                    <path class="deer-leg-b" d="M 38 66 L 26 104" stroke="#92400e" stroke-width="6" stroke-linecap="round" />
+                    <path class="deer-leg-a" d="M 62 64 L 80 96" stroke="#713f12" stroke-width="5.5" stroke-linecap="round" />
+                    <path class="deer-leg-b" d="M 74 62 L 96 84" stroke="#92400e" stroke-width="6" stroke-linecap="round" />
+                    <ellipse cx="14" cy="50" rx="6" ry="4" fill="#fef3c7" />
+                    <ellipse cx="50" cy="56" rx="36" ry="16.5" fill="url(#deerCoat)" />
+                    <path d="M 74 47 L 88 23 L 102 27 L 86 54 Z" fill="url(#deerCoat)" />
+                    <path d="M 68 50 L 88 34" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" />
+                    <circle cx="82" cy="43" r="3.6" fill="#fbbf24" />
+                    <ellipse cx="100" cy="24" rx="14.5" ry="9.5" fill="url(#deerCoat)" />
+                    <path d="M 88 18 L 80 1 M 84 10 L 74 6 M 93 16 L 97 0 M 96 8 L 106 5" stroke="#451a03" stroke-width="3" stroke-linecap="round" fill="none" />
+                    <circle cx="104" cy="22" r="2.2" fill="#0f172a" />
+                    <circle class="rudolph-nose" cx="114" cy="25" r="4.6" fill="#ef4444" />
+                </g>
+            </svg>
+        </div>
+    </div>
+
+    <!-- ប្រអប់កាដូដែលធ្លាក់ចុះមកជិតដើមគ្រីស្មាស -->
+    <div id="droppedGift" class="dropped-gift" aria-hidden="true">
+        <svg viewBox="0 0 60 60" width="100%" height="auto">
+            <rect x="8" y="20" width="44" height="34" rx="4" fill="#dc2626" stroke="#991b1b" stroke-width="2" />
+            <rect x="6" y="14" width="48" height="10" rx="3" fill="#ef4444" stroke="#991b1b" stroke-width="2" />
+            <rect x="26" y="14" width="8" height="40" fill="#fbbf24" />
+            <rect x="8" y="33" width="44" height="7" fill="#fbbf24" />
+            <path d="M 30 14 Q 20 2 14 10 Q 18 16 30 14 Z" fill="#fde047" />
+            <path d="M 30 14 Q 40 2 46 10 Q 42 16 30 14 Z" fill="#fde047" />
+        </svg>
+    </div>
+
+    <!-- ផ្នែកកណ្តាល៖ ក្បាលទំព័រ និង នាឡិការាប់ថយក្រោយ (ផ្ទាំងទី១) -->
+    <main id="firstScreen" class="center-stage">
+        <div class="top-pill">
+            <span>✨ រដូវកាលនៃក្តីស្រឡាញ់ និងភាពរីករាយ ✨</span>
+        </div>
+
+        <h1 class="khmer-title">រីករាយថ្ងៃបុណ្យណូអែល!</h1>
+        <div class="title-clock-badge" data-clock-display>🕒 --:--:--</div>
+        <h2 class="english-title">Merry Christmas!</h2>
+
+        <section class="countdown-panel">
+            <div id="countdownLabel" class="countdown-label">⏳ រាប់ថយក្រោយទៅកាន់ថ្ងៃបុណ្យណូអែល (២៥ ធ្នូ)</div>
+            <div class="time-grid">
+                <div class="time-item">
+                    <div id="days" class="time-num num-days">00</div>
+                    <div class="time-unit">ថ្ងៃ (Days)</div>
+                </div>
+                <div class="time-item">
+                    <div id="hours" class="time-num num-hours">00</div>
+                    <div class="time-unit">ម៉ោង (Hrs)</div>
+                </div>
+                <div class="time-item">
+                    <div id="minutes" class="time-num num-mins">00</div>
+                    <div class="time-unit">នាទី (Mins)</div>
+                </div>
+                <div class="time-item">
+                    <div id="seconds" class="time-num num-secs">00</div>
+                    <div class="time-unit">វិនាទី (Secs)</div>
+                </div>
+            </div>
+            <div id="cambodiaTimeInfo" class="cambodia-status">🇰🇭 ពេលវេលានៅកម្ពុជា</div>
+        </section>
+    </main>
+
+    <!-- ផ្ទាំងទី២៖ តាណូអែលទម្លាក់កាដូសិន រួចទើបបង្ហាញការបំពេញព័ត៌មាន -->
+    <section id="secondScreen" class="second-screen" aria-live="polite">
+        <div class="second-header">
+            <div class="second-kh-title">រីករាយថ្ងៃបុណ្យណូអែល!</div>
+            <div class="title-clock-badge" data-clock-display>🕒 --:--:--</div>
+            <div class="second-en-title">Merry Christmas!</div>
+        </div>
+
+        <div id="secondFormBox" class="form-reveal-box">
+            <div class="form-heading">បំពេញព័ត៌មានដើម្បីទទួលសារជូនពរ</div>
+
+            <form id="wishForm">
+                <div class="form-row-2">
+                    <div>
+                        <label class="input-label" for="senderName">ឈ្មោះ</label>
+                        <input type="text" id="senderName" class="form-control" placeholder="បញ្ចូលឈ្មោះ..." required />
+                    </div>
+                    <div>
+                        <label class="input-label" for="senderGender">ភេទ</label>
+                        <select id="senderGender" class="form-control">
+                            <option value="ប្រុស">ប្រុស</option>
+                            <option value="ស្រី">ស្រី</option>
+                            <option value="ផ្សេងៗ">ផ្សេងៗ</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label" for="majorOrSchool">ជំនាញ ឬ ឈ្មោះសាលា</label>
+                    <input type="text" id="majorOrSchool" class="form-control" placeholder="ឧទាហរណ៍៖ ព័ត៌មានវិទ្យា (IT) / ITC..." required />
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">ជ្រើសរើសរចនាប័ទ្មកាត</label>
+                    <div class="card-style-tabs">
+                        <button type="button" class="style-chip chip-red active" data-theme="theme-red">● ក្រហមបុណ្យណូអែល</button>
+                        <button type="button" class="style-chip chip-green" data-theme="theme-green">● បៃតងស្រល់</button>
+                        <button type="button" class="style-chip chip-gold" data-theme="theme-gold">● ពណ៌មាស</button>
+                    </div>
+                </div>
+
+                <div class="submit-row">
+                    <button type="submit" id="btnReceiveWish" class="btn-receive-wish">🎁 ទទួលសំបុត្រជូនពរ</button>
+                    <button type="button" id="btnReplayFromS2" class="btn-back-small">🔁 មើលម្តងទៀត</button>
+                </div>
+                <div id="formStatusMsg" class="status-msg"></div>
+            </form>
+
+            <details class="bulk-box">
+                <summary aria-label="សារច្រើននាក់">👥</summary>
+                <textarea id="bulkInput" class="form-control" placeholder="ម្នាក់មួយជួរ៖ ឈ្មោះ, ភេទ, ជំនាញ&#10;ឧទាហរណ៍៖ ដារ៉ា, ប្រុស, IT"></textarea>
+                <button type="button" id="btnBulk" class="btn-receive-wish" style="width:100%">✨ បង្កើតសារទាំងអស់</button>
+                <div id="bulkList"></div>
+            </details>
+        </div>
+    </section>
+
+    <!-- ផ្ទាំងទី៣៖ សំបុត្រជូនពរដែលអាចចុចបើកបាន -->
+    <section id="thirdScreen" class="third-screen" aria-live="polite">
+        <div class="third-top-bar">
+            
+            <div class="title-clock-badge" data-clock-display>🕒 --:--:--</div>
+        </div>
+
+        <div class="third-header">
+            <div class="second-kh-title">រីករាយថ្ងៃបុណ្យណូអែល!</div>
+            <div class="second-en-title">Merry Christmas!</div>
+        </div>
+
+        <div class="envelope-stage">
+            <div id="envelopeHint" class="envelope-hint">✉️ ចុចលើស្រោមសំបុត្រដើម្បីបើកអានសារជូនពរ</div>
+
+            <div id="envelopeBox" class="envelope-wrapper theme-red" role="button" tabindex="0" aria-label="បើកសំបុត្រជូនពរ">
+                <div class="envelope-back"></div>
+
+                <div id="letterPaper" class="envelope-letter">
+                    <div class="letter-badge">🎄 Merry Christmas! 🎄</div>
+                </div>
+
+                <!-- ផ្នែកមុខស្រោមសំបុត្រតាមរូបគំនូរ (បន្ទាត់ខ្វែង X) -->
+                <div class="envelope-front-x">
+                    <svg viewBox="0 0 340 215" preserveAspectRatio="none">
+                        <polygon points="0,0 170,115 0,215" fill="var(--env-main)" stroke="var(--env-trim)" stroke-width="2" />
+                        <polygon points="340,0 170,115 340,215" fill="var(--env-main)" stroke="var(--env-trim)" stroke-width="2" />
+                        <polygon points="0,215 170,100 340,215" fill="var(--env-light)" stroke="var(--env-trim)" stroke-width="2" />
+                        <line x1="0" y1="0" x2="340" y2="215" stroke="var(--env-trim)" stroke-width="2" opacity="0.85" />
+                        <line x1="340" y1="0" x2="0" y2="215" stroke="var(--env-trim)" stroke-width="2" opacity="0.85" />
+                    </svg>
+                </div>
+
+                <!-- រចនាបទថ្មីលើផ្ទាំងខាងមុខស្រោមសំបុត្រ៖ ផ្កា ៥ ត្របក ស្លឹកបៃតង ផ្លែបឺរី និងផ្កាយវេទមន្ត -->
+                <div class="envelope-decor-layer" aria-hidden="true">
+                    <svg viewBox="0 0 340 215">
+                        <!-- ផ្កា និងស្លឹកនៅជ្រុងឆ្វេងខាងក្រោម -->
+                        <g transform="translate(52, 174)">
+                            <ellipse cx="-16" cy="2" rx="13" ry="6" transform="rotate(-24 -16 2)" fill="#15803d" stroke="var(--env-trim)" stroke-width="1.2" />
+                            <ellipse cx="14" cy="5" rx="12" ry="5.5" transform="rotate(22 14 5)" fill="#166534" stroke="var(--env-trim)" stroke-width="1.2" />
+                            <g class="floral-sparkle">
+                                <ellipse cx="0" cy="-9" rx="5.5" ry="8.5" fill="var(--env-petal)" />
+                                <ellipse cx="8.5" cy="-2.8" rx="8.5" ry="5.5" transform="rotate(-18 8.5 -2.8)" fill="var(--env-petal)" />
+                                <ellipse cx="5.2" cy="7.5" rx="8.5" ry="5.5" transform="rotate(52 5.2 7.5)" fill="var(--env-petal)" />
+                                <ellipse cx="-5.2" cy="7.5" rx="8.5" ry="5.5" transform="rotate(-52 -5.2 7.5)" fill="var(--env-petal)" />
+                                <ellipse cx="-8.5" cy="-2.8" rx="8.5" ry="5.5" transform="rotate(18 -8.5 -2.8)" fill="var(--env-petal)" />
+                                <circle cx="0" cy="0" r="4.5" fill="var(--env-petal-core)" stroke="#b45309" stroke-width="1" />
+                            </g>
+                            <circle cx="-22" cy="-7" r="3" fill="#fb7185" />
+                            <circle cx="-17" cy="-12" r="2.6" fill="#fda4af" />
+                        </g>
+
+                        <!-- ផ្កា និងស្លឹកនៅជ្រុងស្តាំខាងក្រោម -->
+                        <g transform="translate(288, 174)">
+                            <ellipse cx="16" cy="2" rx="13" ry="6" transform="rotate(24 16 2)" fill="#15803d" stroke="var(--env-trim)" stroke-width="1.2" />
+                            <ellipse cx="-14" cy="5" rx="12" ry="5.5" transform="rotate(-22 -14 5)" fill="#166534" stroke="var(--env-trim)" stroke-width="1.2" />
+                            <g class="floral-sparkle" style="animation-delay: 0.9s;">
+                                <ellipse cx="0" cy="-9" rx="5.5" ry="8.5" fill="var(--env-petal)" />
+                                <ellipse cx="8.5" cy="-2.8" rx="8.5" ry="5.5" transform="rotate(-18 8.5 -2.8)" fill="var(--env-petal)" />
+                                <ellipse cx="5.2" cy="7.5" rx="8.5" ry="5.5" transform="rotate(52 5.2 7.5)" fill="var(--env-petal)" />
+                                <ellipse cx="-5.2" cy="7.5" rx="8.5" ry="5.5" transform="rotate(-52 -5.2 7.5)" fill="var(--env-petal)" />
+                                <ellipse cx="-8.5" cy="-2.8" rx="8.5" ry="5.5" transform="rotate(18 -8.5 -2.8)" fill="var(--env-petal)" />
+                                <circle cx="0" cy="0" r="4.5" fill="var(--env-petal-core)" stroke="#b45309" stroke-width="1" />
+                            </g>
+                            <circle cx="22" cy="-7" r="3" fill="#fb7185" />
+                            <circle cx="17" cy="-12" r="2.6" fill="#fda4af" />
+                        </g>
+
+                        <!-- ផ្កាតូច និងផ្កាយនៅចំណុចកណ្តាលខ្វែង -->
+                        <g transform="translate(170, 114)" class="floral-sparkle" style="animation-delay: 0.4s;">
+                            <polygon points="0,-13 3.8,-4.2 13,-3.2 6,3 8,12 0,7.2 -8,12 -6,3 -13,-3.2 -3.8,-4.2" fill="var(--env-petal-core)" stroke="var(--env-trim)" stroke-width="1.2" />
+                            <circle cx="0" cy="0" r="3.2" fill="var(--env-petal)" />
+                        </g>
+
+                        <!-- ពន្លឺផ្កាយតូចៗនៅផ្នែកខាងលើ -->
+                        <g class="floral-sparkle" style="animation-delay: 1.4s;">
+                            <polygon points="56,36 58,41 63,41.5 59,44.8 60.2,49.5 56,47 51.8,49.5 53,44.8 49,41.5 54,41" fill="var(--env-petal-core)" />
+                            <polygon points="284,36 286,41 291,41.5 287,44.8 288.2,49.5 284,47 279.8,49.5 281,44.8 277,41.5 282,41" fill="var(--env-petal-core)" />
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- គម្របស្រោមសំបុត្រខាងលើ (បើកឡើងពេលចុច) -->
+                <div class="envelope-flap">
+                    <svg viewBox="0 0 340 115" preserveAspectRatio="none">
+                        <polygon points="0,0 340,0 170,110" fill="var(--env-light)" stroke="var(--env-trim)" stroke-width="2" />
+                    </svg>
+                </div>
+            </div>
+
+            <div class="third-actions">
+                <button type="button" id="btnToggleOpenEnvelope" class="btn-open-letter">📂 បើកសំបុត្រ</button>
+                <button type="button" id="btnBackToFormFromS3" class="btn-back-small">✏️ កែព័ត៌មាន</button>
+                <button type="button" id="btnReplayFromS3" class="btn-back-small">🔁 មើលម្តងទៀត</button>
+            </div>
+            <button type="button" id="btnOpenSnowGlobe" class="snowglobe-entry" hidden>🔮❄️ បើកបាល់ព្រិលវេទមន្ត</button>
+        </div>
+    </section>
+
+    <!-- ផ្ទាំងទី៤៖ បាល់ព្រិលវេទមន្តដែលមានចលនាខាងក្នុង -->
+    <section id="snowGlobeScreen" class="snowglobe-screen" aria-label="បាល់ព្រិលវេទមន្ត">
+        <div class="snowglobe-top">
+            
+            <div class="title-clock-badge" data-clock-display>🕒 --:--:--</div>
+        </div>
+        <h2 class="snowglobe-title">បាល់ព្រិលវេទមន្ត</h2>
+        <p class="snowglobe-subtitle">ចុចលើបាល់ ដើម្បីអង្រួនព្រិលឱ្យហោះវិលជុំវិញ ❄️</p>
+        <div class="magic-globe-wrap" id="magicGlobeWrap" role="button" tabindex="0" aria-label="អង្រួនបាល់ព្រិល">
+            <div class="magic-globe" id="magicGlobe">
+                <div class="globe-moon"></div>
+                <div class="globe-scenery">
+                    <div class="globe-tree"><span class="globe-star">★</span></div>
+                    <div class="globe-snowman"><div class="head"></div><div class="body"></div></div>
+                    <div class="globe-ground"></div>
+                </div>
+            </div>
+            <div class="globe-base"></div>
+        </div>
+        <div class="snowglobe-controls">
+            <button type="button" id="btnShakeSnowGlobe">❄️ អង្រួនបាល់</button>
+            <button type="button" id="btnBackFromSnowGlobe" class="globe-back">↩ ត្រឡប់ក្រោយ</button>
+        </div>
+    </section>
+
+    <canvas id="snowPile" aria-hidden="true"></canvas>
+
+    <div id="letterModal" class="letter-modal" role="dialog" aria-modal="true" aria-label="សំបុត្រជូនពរ">
+        <div class="letter-sheet">
+            <div class="letter-badge">🎄 Merry Christmas! 🎄</div>
+            <div id="letterRecipientInfo" class="letter-recipient"></div>
+            <p id="letterWishText" class="letter-wish-body"></p>
+            <div id="letterSignInfo" class="letter-footer-sign"></div>
+            <div class="letter-actions">
+                <button type="button" id="btnNewWish">🔄 សារថ្មី</button>
+                <button type="button" id="btnCopyWish">📋 ចម្លង</button>
+                <button type="button" id="btnCloseLetter">✖ បិទ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ដើមគ្រីស្មាសនៅខាងឆ្វេង -->
+    <div class="decor-left" id="christmasTree" title="ចុចដើម្បីប្តូរពណ៌ភ្លើង">
+        <svg viewBox="0 0 300 365" width="100%" height="auto">
+            <defs>
+                <linearGradient id="tGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#16a34a" />
+                    <stop offset="100%" stop-color="#052e16" />
+                </linearGradient>
+                <linearGradient id="tGrad2" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#22c55e" />
+                    <stop offset="100%" stop-color="#064e3b" />
+                </linearGradient>
+                <linearGradient id="trunkG" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#451a03" />
+                    <stop offset="50%" stop-color="#78350f" />
+                    <stop offset="100%" stop-color="#451a03" />
+                </linearGradient>
+            </defs>
+
+            <rect x="132" y="295" width="36" height="46" rx="4" fill="url(#trunkG)" />
+
+            <g>
+                <rect x="68" y="315" width="36" height="28" rx="4" fill="#dc2626" />
+                <rect x="84" y="315" width="5" height="28" fill="#fbbf24" />
+                <rect x="68" y="327" width="36" height="5" fill="#fbbf24" />
+            </g>
+            <g>
+                <rect x="192" y="318" width="34" height="25" rx="4" fill="#2563eb" />
+                <rect x="207" y="318" width="5" height="25" fill="#ffffff" />
+                <rect x="192" y="328" width="34" height="5" fill="#ffffff" />
+            </g>
+            <g>
+                <rect x="112" y="323" width="28" height="20" rx="3" fill="#f59e0b" />
+                <rect x="124" y="323" width="4" height="20" fill="#ffffff" />
+            </g>
+
+            <polygon points="150,145 38,300 262,300" fill="url(#tGrad1)" stroke="#065f46" stroke-width="2" stroke-linejoin="round" />
+            <polygon points="150,92 58,228 242,228" fill="url(#tGrad2)" stroke="#065f46" stroke-width="2" stroke-linejoin="round" />
+            <polygon points="150,42 84,150 216,150" fill="url(#tGrad1)" stroke="#065f46" stroke-width="2" stroke-linejoin="round" />
+
+            <path d="M 104 126 Q 150 150 196 126" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="4 3" opacity="0.85" />
+            <path d="M 78 200 Q 150 232 222 200" fill="none" stroke="#fbbf24" stroke-width="3" stroke-dasharray="4 3" opacity="0.85" />
+            <path d="M 55 274 Q 150 310 245 274" fill="none" stroke="#fbbf24" stroke-width="3.5" stroke-dasharray="5 3" opacity="0.85" />
+
+            <polygon class="tree-star" points="150,10 158,30 180,30 162,43 169,64 150,51 131,64 138,43 120,30 142,30" fill="#ffd700" stroke="#fef08a" stroke-width="1.5" />
+
+            <circle class="tree-light bulb-a" cx="132" cy="112" r="6" fill="#ef4444" />
+            <circle class="tree-light bulb-b" cx="172" cy="122" r="6" fill="#fbbf24" />
+            <circle class="tree-light bulb-c" cx="110" cy="178" r="7" fill="#38bdf8" />
+            <circle class="tree-light bulb-a" cx="152" cy="170" r="7" fill="#f472b6" />
+            <circle class="tree-light bulb-b" cx="192" cy="188" r="7" fill="#a855f7" />
+            <circle class="tree-light bulb-c" cx="85" cy="256" r="8" fill="#fbbf24" />
+            <circle class="tree-light bulb-a" cx="130" cy="248" r="8" fill="#ef4444" />
+            <circle class="tree-light bulb-b" cx="175" cy="260" r="8" fill="#38bdf8" />
+            <circle class="tree-light bulb-c" cx="218" cy="252" r="8" fill="#34d399" />
+        </svg>
+    </div>
+
+    <!-- មនុស្សទឹកកកនៅខាងស្តាំ -->
+    <div class="decor-right">
+        <svg viewBox="0 0 180 235" width="100%" height="auto">
+            <circle cx="90" cy="172" r="46" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" />
+            <path d="M 46 150 L 14 130 M 24 136 L 18 122" stroke="#5c3a21" stroke-width="4" stroke-linecap="round" />
+            <path d="M 134 150 L 166 130 M 156 136 L 162 122" stroke="#5c3a21" stroke-width="4" stroke-linecap="round" />
+            <circle cx="90" cy="154" r="4" fill="#1e293b" />
+            <circle cx="90" cy="172" r="4" fill="#1e293b" />
+            <circle cx="90" cy="190" r="4" fill="#1e293b" />
+            <circle cx="90" cy="112" r="32" fill="#ffffff" stroke="#94a3b8" stroke-width="2" />
+            <path d="M 62 130 Q 90 142 118 130 L 116 140 Q 90 151 64 140 Z" fill="#dc2626" />
+            <path d="M 104 138 L 118 172 L 105 176 L 93 142 Z" fill="#dc2626" />
+            <line x1="106" y1="168" x2="116" y2="165" stroke="#fbbf24" stroke-width="3" />
+            <circle cx="90" cy="64" r="24" fill="#ffffff" stroke="#94a3b8" stroke-width="2" />
+            <circle cx="81" cy="59" r="3" fill="#0f172a" />
+            <circle cx="99" cy="59" r="3" fill="#0f172a" />
+            <polygon points="90,63 108,68 90,72" fill="#f97316" />
+            <path d="M 79 74 Q 90 83 101 74" stroke="#0f172a" stroke-width="2.5" fill="none" stroke-linecap="round" />
+            <path d="M 66 48 Q 90 16 116 46 Z" fill="#dc2626" />
+            <rect x="64" y="44" width="52" height="8" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
+            <circle cx="118" cy="47" r="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+        </svg>
+    </div>
+
+    <!-- គំនរព្រិលធ្លាក់លើដីនៅបាតផ្ទៃ -->
+    <svg class="snow-ground" viewBox="0 0 1440 160" preserveAspectRatio="none">
+        <defs>
+            <linearGradient id="groundSnowGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="var(--snow-ground-1)" />
+                <stop offset="100%" stop-color="var(--snow-ground-2)" />
+            </linearGradient>
+        </defs>
+        <path d="M0,42 Q240,6 480,46 T960,38 T1440,30 L1440,160 L0,160 Z" fill="url(#groundSnowGrad)" stroke="var(--snow-ground-stroke)" stroke-width="2" opacity="0.85" />
+        <path d="M0,72 Q360,105 720,64 T1440,74 L1440,160 L0,160 Z" fill="url(#groundSnowGrad)" stroke="var(--snow-ground-stroke)" stroke-width="2" />
+    </svg>
+
+    <script>
+        // ==========================================
+        // ការកំណត់របៀបតេស្ត ២០ វិនាទី
+        // - true  = តេស្តរាប់ថយក្រោយ ២០ វិនាទី ដើម្បីបង្ហាញផ្ទាំងទី២
+        // - false = ត្រឡប់ទៅរាប់ថយក្រោយដល់ថ្ងៃទី ២៥ ធ្នូ ដូចដើម
+        // ==========================================
+        const TEST_MODE_20_SEC = false;
+        const TEST_DURATION_SECONDS = 20;
+        let testTargetTime = Date.now() + (TEST_DURATION_SECONDS * 1000);
+        let hasShownSecondScreen = false;
+
+        const firstScreenEl = document.getElementById('firstScreen');
+        const secondScreenEl = document.getElementById('secondScreen');
+        const thirdScreenEl = document.getElementById('thirdScreen');
+        const secondFormBoxEl = document.getElementById('secondFormBox');
+        const mainTreeEl = document.getElementById('christmasTree');
+        const countdownLabelEl = document.getElementById('countdownLabel');
+        const santaFlyerEl = document.getElementById('santaFlyer');
+        const droppedGiftEl = document.getElementById('droppedGift');
+        let giftDropTimer = null;
+        let revealFormTimer = null;
+
+        function launchSantaFlight() {
+            if (!santaFlyerEl) return;
+            clearTimeout(giftDropTimer);
+
+            santaFlyerEl.classList.remove('is-flying');
+            if (droppedGiftEl) droppedGiftEl.classList.remove('is-dropping');
+            void santaFlyerEl.offsetWidth;
+
+            santaFlyerEl.classList.add('is-flying');
+
+            giftDropTimer = setTimeout(() => {
+                if (!droppedGiftEl) return;
+                droppedGiftEl.classList.remove('is-dropping');
+                void droppedGiftEl.offsetWidth;
+                droppedGiftEl.classList.add('is-dropping');
+            }, 5800);
+        }
+
+        setTimeout(launchSantaFlight, 1000);
+        setInterval(launchSantaFlight, 22000);
+
+        // ដំណើរការផ្ទាំងទី២៖ តាណូអែលទម្លាក់កាដូសិន រួចទើបបង្ហាញទម្រង់បំពេញព័ត៌មាន
+        function showSecondScreen() {
+            clearTimeout(revealFormTimer);
+            thirdScreenEl.classList.remove('active');
+            firstScreenEl.classList.add('hidden-view');
+            if (mainTreeEl) mainTreeEl.classList.add('tree-large-s2');
+            secondFormBoxEl.classList.remove('visible');
+            secondScreenEl.classList.add('active');
+            hasShownSecondScreen = true;
+
+            launchSantaFlight();
+
+            revealFormTimer = setTimeout(() => {
+                secondFormBoxEl.classList.add('visible');
+            }, 6200);
+        }
+
+        function showFirstScreen() {
+            clearTimeout(revealFormTimer);
+            secondFormBoxEl.classList.remove('visible');
+            secondScreenEl.classList.remove('active');
+            thirdScreenEl.classList.remove('active');
+            if (mainTreeEl) mainTreeEl.classList.remove('tree-large-s2');
+            firstScreenEl.classList.remove('hidden-view');
+        }
+
+        function showThirdScreen() {
+            clearTimeout(revealFormTimer);
+            firstScreenEl.classList.add('hidden-view');
+            secondScreenEl.classList.remove('active');
+            secondFormBoxEl.classList.remove('visible');
+            if (mainTreeEl) mainTreeEl.classList.add('tree-large-s2');
+            setEnvelopeOpenState(false);
+            thirdScreenEl.classList.add('active');
+        }
+
+        function resetTestCountdown() {
+            testTargetTime = Date.now() + (TEST_DURATION_SECONDS * 1000);
+            hasShownSecondScreen = false;
+            showFirstScreen();
+            updateCountdown();
+        }
+
+        document.getElementById('btnReplayFromS2').addEventListener('click', resetTestCountdown);
+        document.getElementById('btnReplayFromS3').addEventListener('click', resetTestCountdown);
+        document.getElementById('btnBackToFormFromS3').addEventListener('click', () => {
+            thirdScreenEl.classList.remove('active');
+            secondScreenEl.classList.add('active');
+            secondFormBoxEl.classList.add('visible');
+        });
+
+        // គ្រប់គ្រងទម្រង់បំពេញព័ត៌មាន និងបញ្ជូនទៅផ្ទាំងទី៣
+        const senderNameInput = document.getElementById('senderName');
+        const senderGenderSelect = document.getElementById('senderGender');
+        const majorOrSchoolInput = document.getElementById('majorOrSchool');
+        const formStatusMsg = document.getElementById('formStatusMsg');
+        const wishForm = document.getElementById('wishForm');
+
+        const envelopeBoxEl = document.getElementById('envelopeBox');
+        const envelopeHintEl = document.getElementById('envelopeHint');
+        const btnToggleOpenEnvelope = document.getElementById('btnToggleOpenEnvelope');
+        const letterRecipientInfo = document.getElementById('letterRecipientInfo');
+        const letterWishText = document.getElementById('letterWishText');
+        const letterSignInfo = document.getElementById('letterSignInfo');
+
+        let selectedCardTheme = 'theme-red';
+        let isEnvelopeOpen = false;
+
+        // ==========================================
+        // អ្នកបង្កើតសារជូនពរអូតូ (ដំណើរការ Offline)
+        // ==========================================
+        // ឈ្មោះអ្នកពិសេសទាំង ៣ រក្សាទុកជាលេខកូដ (hash)
+        const SPECIAL_HASHES = [1147634311, 2776813385, 2059400468];
+        let specialGuest = false;
+        let currentWish = null;
+
+        function hashName(name) {
+            const clean = name.normalize('NFC').replace(/[\s\u200B-\u200D\uFEFF]/g, '');
+            let h = 2166136261;
+            for (const ch of clean) h = Math.imul(h ^ ch.codePointAt(0), 16777619) >>> 0;
+            return h;
+        }
+        const isSpecial = name => SPECIAL_HASHES.includes(hashName(name));
+
+        const MAJOR_WISHES = [
+            [/(\bit\b|computer|software|program|ព័ត៌មានវិទ្យា|កុំព្យូទ័រ)/i, 'សូមឱ្យកូដដែលអ្នកសរសេរដំណើរការរលូន Bug ទាំងឡាយរកឃើញលឿន ហើយថ្ងៃណាមួយ ស្នាដៃរបស់អ្នកនឹងជួយសម្រួលជីវិតមនុស្សជាច្រើន។'],
+            [/(medic|nurs|health|pharma|ពេទ្យ|វេជ្ជ|ឱសថ|គិលានុ|សុខាភិបាល)/i, 'សូមឱ្យចំណេះដឹង និងចិត្តមេត្តារបស់អ្នក ក្លាយជាក្តីសង្ឃឹមដល់អ្នកជំងឺ និងក្រុមគ្រួសាររបស់ពួកគេ។ កុំភ្លេចថែរក្សាសុខភាពខ្លួនឯងផង។'],
+            [/(business|account|financ|market|bank|econom|គណនេយ្យ|ពាណិជ្ជ|ធនាគារ|សេដ្ឋកិច្ច|ទីផ្សារ|គ្រប់គ្រង|ហិរញ្ញ)/i, 'សូមឱ្យគំនិតអាជីវកម្មរបស់អ្នករីកចម្រើន ការសម្រេចចិត្តគ្រប់យ៉ាងប្រកបដោយភាពឈ្លាសវៃ ហើយជួបតែឱកាសល្អៗ។'],
+            [/(teach|educat|គ្រូ|អប់រំ|គរុកោសល្យ)/i, 'សូមឱ្យអ្នកមានកម្លាំងចិត្តជានិច្ចក្នុងការចែករំលែកចំណេះដឹង ព្រោះមេរៀនមួយដែលអ្នកបង្រៀន អាចផ្លាស់ប្តូរជីវិតសិស្សម្នាក់បាន។'],
+            [/(english|language|chinese|japan|korea|អង់គ្លេស|ភាសា|អក្សរ)/i, 'សូមឱ្យរាល់ពាក្យថ្មីដែលអ្នករៀន បើកទ្វារទៅកាន់មិត្តភាព និងឱកាសថ្មីៗនៅជុំវិញពិភពលោក។'],
+            [/(engineer|architect|\bitc\b|វិស្វ|ស្ថាបត្យ|សំណង់|អគ្គិសនី)/i, 'សូមឱ្យអ្វីដែលអ្នករចនា និងសាងសង់ រឹងមាំដូចឆន្ទៈរបស់អ្នក ហើយរួមចំណែកអភិវឌ្ឍប្រទេសជាតិ។'],
+            [/(law|ច្បាប់|នីតិ)/i, 'សូមឱ្យអ្នកប្រកាន់ខ្ជាប់ភាពយុត្តិធម៌ និងប្រើចំណេះដឹងរបស់អ្នក ដើម្បីការពារអ្នកដែលត្រូវការជំនួយ។'],
+            [/(art|design|music|សិល្ប|រចនា|តន្ត្រី)/i, 'សូមឱ្យគំនិតច្នៃប្រឌិតរបស់អ្នកហូរមិនដាច់ ហើយស្នាដៃរបស់អ្នកនាំស្នាមញញឹមដល់មនុស្សជាច្រើន។']
+        ];
+        const OPENINGS = [
+            n => `សួស្តី ${n}! ✨\nយប់ណូអែលនេះ ផ្កាព្រិលមួយៗសូមនាំយកពរជ័យមួយម៉ាត់ៗមកដល់អ្នក។`,
+            n => `ជូន ${n} ជាទីរាប់អាន! 🎄\nនៅរដូវកាលដ៏កក់ក្តៅនេះ សូមផ្ញើក្តីរីករាយ និងពរល្អបំផុតមកកាន់អ្នក។`,
+            n => `ជូនចំពោះ ${n}! 🎁\nសូមឱ្យបេះដូងរបស់អ្នកភ្លឺស្វាង ដូចភ្លើងចម្រុះពណ៌លើដើមគ្រីស្មាស។`,
+            n => `${n} អើយ 🌟\nកាដូថ្ងៃនេះមិនមានប្រអប់ទេ គឺជាពាក្យជូនពរដែលសរសេរសម្រាប់អ្នក។`,
+            n => `រីករាយថ្ងៃបុណ្យណូអែល ${n}! 🔔\nសូមឱ្យសំឡេងកណ្ដឹងថ្ងៃនេះ នាំមកនូវដំណឹងល្អដល់អ្នក។`,
+            n => `ដល់ ${n} ❄️\nមួយឆ្នាំជិតកន្លងផុតហើយ អ្នកសមនឹងទទួលបានពាក្យសរសើរ និងពរជ័យដ៏ស្មោះ។`,
+            n => `សួស្តីណូអែល ${n}! ⛄\nសូមឱ្យថ្ងៃនេះពោរពេញដោយស្នាមញញឹម សំណើច និងភាពស្ងប់ក្នុងចិត្ត។`
+        ];
+        const STUDY = [
+            x => `ការខិតខំរៀន${x} មិនមែនជារឿងងាយទេ។ ម៉ោងដែលអ្នកអង្គុយអានមេរៀន ធ្វើកិច្ចការ និងត្រៀមប្រឡង សុទ្ធតែកំពុងសាងអនាគតរបស់អ្នក។`,
+            x => `រាល់ថ្ងៃដែលអ្នកទៅរៀន${x} គឺជាមួយជំហានកាន់តែជិតក្តីស្រមៃ។ សូមឱ្យអ្នកយល់មេរៀនបានឆាប់ ជួបគ្រូល្អ និងមិត្តល្អ។`,
+            x => `អ្នកដែលតស៊ូរៀន${x} ដូចអ្នក គួរឱ្យកោតសរសើរណាស់។ សូមឱ្យពិន្ទុ និងលទ្ធផលរបស់អ្នក ឆ្លើយតបនឹងការលំបាកដែលអ្នកបានខំប្រឹង។`,
+            x => `ការរៀន${x} អាចធ្វើឱ្យអ្នកនឿយហត់ពេលខ្លះ ប៉ុន្តែចំណេះដែលអ្នកប្រមូលបាន គ្មាននរណាអាចយកពីអ្នកបានឡើយ។`,
+            x => `សូមឱ្យដំណើរសិក្សា${x} របស់អ្នកពោរពេញដោយរឿងគួរចងចាំ គម្រោងដែលជោគជ័យ និងថ្ងៃទទួលសញ្ញាបត្រដ៏ស្រស់ស្អាត។`,
+            x => `ខ្ញុំជឿថា ការព្យាយាមរៀន${x} របស់អ្នកថ្ងៃនេះ នឹងក្លាយជាមោទនភាពរបស់គ្រួសារអ្នកនៅថ្ងៃស្អែក។`
+        ];
+        const ENCOURAGE = [
+            'មានថ្ងៃខ្លះអ្នកអាចនឿយ ឬសង្ស័យខ្លួនឯង ប៉ុន្តែកុំភ្លេចថា អ្នកបានដើរមកឆ្ងាយណាស់ហើយ។ សម្រាកបាន តែកុំបោះបង់។',
+            'កុំប្រៀបធៀបខ្លួនឯងជាមួយអ្នកដទៃ ព្រោះផ្កានីមួយៗរីកតាមរដូវរបស់វា។ ការខិតខំតិចៗរាល់ថ្ងៃ នឹងក្លាយជាជោគជ័យដ៏ធំ។',
+            'បើជួបការលំបាក សូមចាំថា កំហុសគឺជាគ្រូ ហើយការសាកល្បងម្តងទៀតគឺជាភាពក្លាហាន។ អ្នកមានសមត្ថភាពច្រើនជាងអ្វីដែលអ្នកគិត។',
+            'ផ្លូវវែងប៉ុណ្ណា ក៏ចាប់ផ្តើមពីមួយជំហានដែរ។ សូមបន្តដើរ ទោះយឺតក៏មិនអីដែរ ឱ្យតែអ្នកមិនឈប់។',
+            'ពេលគ្មាននរណាឃើញការខំប្រឹងរបស់អ្នក សូមកុំអស់ចិត្ត។ គ្រាប់ពូជតែងដុះឫសយ៉ាងស្ងៀមស្ងាត់ មុនពេលចេញផ្កា។',
+            'ចូរមានមោទនភាពចំពោះខ្លួនឯង ចំពោះរឿងតូចៗដែលអ្នកធ្វើបាន។ ភាពជឿជាក់កើតចេញពីជ័យជម្នះតូចៗទាំងនោះ។',
+            'កុំខ្លាចសួរ កុំខ្លាចធ្វើខុស ព្រោះអ្នកពូកែសុទ្ធតែធ្លាប់ជាអ្នកចាប់ផ្តើមដំបូង។'
+        ];
+        const CLOSINGS = [
+            'សូមជូនពរអ្នក និងក្រុមគ្រួសារ មានសុខភាពល្អ សុភមង្គល និងសំណាងល្អនៅឆ្នាំ ២០២៧។ Merry Christmas! 🎅',
+            'សូមឱ្យឆ្នាំ ២០២៧ ជាឆ្នាំដែលអ្នកញញឹមច្រើនជាងមុន ជួបមនុស្សល្អ និងឱកាសល្អ។ 🌟',
+            'សូមកុំភ្លេចញ៉ាំបាយឱ្យទៀងទាត់ គេងឱ្យគ្រប់គ្រាន់ និងថែខ្លួនផង។ រីករាយថ្ងៃបុណ្យណូអែល! ❄️',
+            'សូមឱ្យគ្រប់បំណងប្រាថ្នារបស់អ្នក ក្លាយជាការពិតម្តងមួយៗ ក្នុងឆ្នាំថ្មីខាងមុខ។ 🎄',
+            'សូមក្តីសុខ ក្តីសង្ឃឹម និងភាពកក់ក្តៅ នៅជាមួយអ្នកពេញមួយឆ្នាំ។ 🕯️',
+            'សូមឱ្យផ្ទះរបស់អ្នកមានសំណើច ខ្លួនអ្នកគ្មានជំងឺ ហើយចិត្តអ្នកគ្មានកង្វល់។ 🎁'
+        ];
+        // សារបន្ថែមសម្រាប់ អុលសាសា តែម្នាក់
+        const MASK_HASH = 1147634311;
+        const MASK_NOTES = [
+            'មានរឿងតូចមួយចង់ប្រាប់៖ ម៉ាសអាចបាំងមុខបាន តែបាំងភាពគួរឱ្យរាប់អានរបស់អ្នកមិនបានទេ។ ថ្ងៃណាដែលអ្នកស្រួលចិត្ត ខ្ញុំចង់ឃើញស្នាមញញឹមពេញៗរបស់អ្នកម្តង 😊 មិនបាច់ប្រញាប់ទេ តាមតែចិត្តអ្នក។',
+            'សំណូមពរតូចមួយសម្រាប់ណូអែល៖ បើអ្នកមិនប្រកាន់ សាកដោះម៉ាសញញឹមមួយភ្លែតបានទេ? ខ្ញុំជឿថាស្នាមញញឹមរបស់អ្នកជាកាដូដ៏ល្អ។ តែបើមិនទាន់ស្រួលចិត្ត ក៏មិនអីដែរ ខ្ញុំគោរពការសម្រេចចិត្តរបស់អ្នក 💐'
+        ];
+
+        function buildWish(name, gender, major, variant) {
+            const pick = (list, salt) => list[(hashName(salt + name + gender + major) + variant) % list.length];
+            const strength = gender === 'ស្រី' ? 'នារីដ៏រឹងមាំ ឆ្លាតវៃ និងមានចិត្តល្អ'
+                : gender === 'ប្រុស' ? 'បុរសដ៏រឹងមាំ អំណត់ និងមានឆន្ទៈ'
+                : 'មនុស្សដ៏រឹងមាំ និងមានតម្លៃ';
+            const isSchool = /(សាលា|វិទ្យាល័យ|សាកល|វិទ្យាស្ថាន|school|universit|institute|college|\b(itc|rupp|rule|num|puc|npic)\b)/i.test(major);
+            const subject = isSchool ? `នៅ «${major}»` : `ផ្នែក «${major}»`;
+            const found = MAJOR_WISHES.find(([re]) => re.test(major));
+            const majorWish = found ? found[1]
+                : isSchool ? 'សូមឱ្យសាលាមួយនេះ ក្លាយជាកន្លែងដែលអ្នករកឃើញទេពកោសល្យ និងអនាគតរបស់ខ្លួន។'
+                : `សូមឱ្យអ្នកកាន់តែស្ទាត់ជំនាញ «${major}» ហើយប្រើវាបង្កើតជីវិតដែលអ្នកប្រាថ្នា។`;
+            const parts = [
+                pick(OPENINGS, 'a')(name),
+                `អ្នកគឺជា${strength}។ ${pick(STUDY, 'b')(subject)} ${majorWish}`,
+                pick(ENCOURAGE, 'c')
+            ];
+            if (hashName(name) === MASK_HASH) parts.push(MASK_NOTES[variant % MASK_NOTES.length]);
+            parts.push(pick(CLOSINGS, 'd'));
+            return parts.join('\n\n');
+        }
+
+        function renderWish() {
+            const w = currentWish;
+            letterRecipientInfo.textContent = `ជូនចំពោះ៖ ${w.name} (${w.gender}) • ជំនាញ/សាលា៖ ${w.major}`;
+            letterWishText.textContent = buildWish(w.name, w.gender, w.major, w.variant);
+            letterSignInfo.textContent = 'ដោយក្ដីស្រឡាញ់ពីការជូនពររបស់តាណូអែល ក្នុងថ្ងៃបុណ្យគ្រីស្មាស 🎅❄️';
+        }
+
+        async function copyText(text, button) {
+            let ok = false;
+            try { await navigator.clipboard.writeText(text); ok = true; }
+            catch (e) {
+                const t = document.createElement('textarea');
+                t.value = text; document.body.appendChild(t); t.select();
+                ok = document.execCommand('copy'); t.remove();
+            }
+            button.textContent = ok ? '✅ បានចម្លង' : '⚠️ ចម្លងមិនបាន';
+            setTimeout(() => { button.textContent = '📋 ចម្លង'; }, 1800);
+        }
+
+        const letterModal = document.getElementById('letterModal');
+        let letterTimer = null;
+        document.getElementById('btnNewWish').addEventListener('click', () => { if (currentWish) { currentWish.variant++; renderWish(); } });
+        document.getElementById('btnCopyWish').addEventListener('click', e => copyText(letterWishText.textContent, e.currentTarget));
+        document.getElementById('btnCloseLetter').addEventListener('click', () => setEnvelopeOpenState(false));
+
+        document.getElementById('btnBulk').addEventListener('click', () => {
+            const list = document.getElementById('bulkList');
+            list.textContent = '';
+            document.getElementById('bulkInput').value.split('\n').forEach(line => {
+                const [name, gender, major] = line.split(/[,،、]/).map(x => (x || '').trim());
+                if (!name) return;
+                const item = document.createElement('div'); item.className = 'bulk-item';
+                const p = document.createElement('p'); p.textContent = buildWish(name, gender || 'ផ្សេងៗ', major || 'ការសិក្សា និងការងារ', 0);
+                const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = '📋 ចម្លង';
+                btn.addEventListener('click', () => copyText(p.textContent, btn));
+                item.append(p, btn); list.appendChild(item);
+            });
+        });
+
+        function applyEnvelopeTheme(themeName) {
+            selectedCardTheme = themeName || 'theme-red';
+            envelopeBoxEl.classList.remove('theme-red', 'theme-green', 'theme-gold');
+            envelopeBoxEl.classList.add(selectedCardTheme);
+        }
+
+        function setEnvelopeOpenState(open) {
+            isEnvelopeOpen = Boolean(open);
+            envelopeBoxEl.classList.toggle('is-open', isEnvelopeOpen);
+            btnToggleOpenEnvelope.textContent = isEnvelopeOpen ? '✉️ បិទសំបុត្រ' : '📂 បើកសំបុត្រ';
+            envelopeHintEl.textContent = isEnvelopeOpen
+                ? '✨ សំបុត្រជូនពរត្រូវបានបើករួចរាល់ (ចុចម្តងទៀតដើម្បីបិទ)'
+                : '✉️ ចុចលើស្រោមសំបុត្រដើម្បីបើកអានសារជូនពរ';
+            clearTimeout(letterTimer);
+            if (isEnvelopeOpen) letterTimer = setTimeout(() => letterModal.classList.add('active'), 700);
+            else letterModal.classList.remove('active');
+        }
+
+        envelopeBoxEl.addEventListener('click', () => {
+            setEnvelopeOpenState(!isEnvelopeOpen);
+        });
+
+        envelopeBoxEl.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setEnvelopeOpenState(!isEnvelopeOpen);
+            }
+        });
+
+        btnToggleOpenEnvelope.addEventListener('click', () => {
+            setEnvelopeOpenState(!isEnvelopeOpen);
+        });
+
+        document.querySelectorAll('.style-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                document.querySelectorAll('.style-chip').forEach(c => c.classList.remove('active'));
+                chip.classList.add('active');
+                applyEnvelopeTheme(chip.getAttribute('data-theme'));
+            });
+        });
+
+        wishForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const nameVal = senderNameInput.value.trim();
+            const genderVal = senderGenderSelect.value;
+            const majorOrSchoolVal = majorOrSchoolInput.value.trim();
+
+            if (!nameVal || !majorOrSchoolVal) {
+                formStatusMsg.textContent = 'សូមបំពេញឈ្មោះ និងជំនាញ ឬឈ្មោះសាលាជាមុនសិន។';
+                return;
+            }
+
+            formStatusMsg.textContent = '';
+            applyEnvelopeTheme(selectedCardTheme);
+            specialGuest = isSpecial(nameVal);
+            const gender = specialGuest ? 'ស្រី' : genderVal;
+            currentWish = { name: nameVal, gender, major: majorOrSchoolVal, variant: 0 };
+            renderWish();
+            document.getElementById('btnOpenSnowGlobe').hidden = !specialGuest;
+
+            showThirdScreen();
+        });
+
+        // ==========================================
+        // 1. បង្ហាញម៉ោង និងប្តូរផ្ទៃពណ៌ភ្លឺ/ងងឹត តាមពេលថ្ងៃ និងយប់នៅកម្ពុជា (UTC+7)
+        // ==========================================
+        let isDayInCambodia = false;
+
+        function updateCambodiaDayNight() {
+            const now = new Date();
+            let hour = 12;
+            let clockText = '';
+            let liveClockWithSec = '';
+
+            try {
+                hour = parseInt(new Intl.DateTimeFormat('en-US', {
+                    timeZone: 'Asia/Phnom_Penh',
+                    hour: 'numeric',
+                    hour12: false
+                }).format(now), 10);
+
+                clockText = new Intl.DateTimeFormat('en-US', {
+                    timeZone: 'Asia/Phnom_Penh',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: true
+                }).format(now);
+
+                liveClockWithSec = new Intl.DateTimeFormat('en-US', {
+                    timeZone: 'Asia/Phnom_Penh',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: true
+                }).format(now);
+            } catch (e) {
+                const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+                const khTime = new Date(utc + (3600000 * 7));
+                hour = khTime.getHours();
+                clockText = khTime.toTimeString().slice(0, 5);
+                liveClockWithSec = khTime.toTimeString().slice(0, 8);
+            }
+
+            document.querySelectorAll('[data-clock-display]').forEach(el => {
+                el.textContent = `🕒 ${liveClockWithSec}`;
+            });
+
+            isDayInCambodia = (hour >= 6 && hour < 18);
+            const infoEl = document.getElementById('cambodiaTimeInfo');
+
+            if (isDayInCambodia) {
+                document.body.classList.add('cambodia-day');
+                infoEl.textContent = `☀️ ពេលថ្ងៃនៅកម្ពុជា (${clockText})`;
+            } else {
+                document.body.classList.remove('cambodia-day');
+                infoEl.textContent = `🌙 ពេលយប់នៅកម្ពុជា (${clockText})`;
+            }
+        }
+        updateCambodiaDayNight();
+        setInterval(updateCambodiaDayNight, 1000);
+
+        // ==========================================
+        // 2. នាឡិការាប់ថយក្រោយទៅថ្ងៃទី ២៥ ខែធ្នូ (ឬ ២០ វិនាទីពេលតេស្ត)
+        // ==========================================
+        function renderTimeDigits(totalMs) {
+            const safeMs = Math.max(0, totalMs);
+            const days = Math.floor(safeMs / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((safeMs / (1000 * 60 * 60)) % 24);
+            const minutes = Math.floor((safeMs / 1000 / 60) % 60);
+            const seconds = Math.floor((safeMs / 1000) % 60);
+
+            document.getElementById('days').textContent = String(days).padStart(2, '0');
+            document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+        }
+
+        function updateCountdown() {
+            if (TEST_MODE_20_SEC) {
+                countdownLabelEl.textContent = '🎁 កាដូពិសេសមួយ នឹងមកដល់ក្នុងពេលបន្តិចទៀត...';
+                const remainingMs = testTargetTime - Date.now();
+                renderTimeDigits(remainingMs);
+
+                if (remainingMs <= 0 && !hasShownSecondScreen) {
+                    showSecondScreen();
+                }
+                return;
+            }
+
+            countdownLabelEl.textContent = '⏳ រាប់ថយក្រោយទៅកាន់ថ្ងៃបុណ្យណូអែល (២៥ ធ្នូ)';
+            const now = new Date();
+            let year = now.getFullYear();
+            let xmas = new Date(year, 11, 25, 0, 0, 0);
+
+            if (now.getMonth() === 11 && now.getDate() === 25) {
+                renderTimeDigits(0);
+                if (!hasShownSecondScreen) {
+                    showSecondScreen();
+                }
+                return;
+            }
+
+            if (now > xmas) {
+                xmas = new Date(year + 1, 11, 25, 0, 0, 0);
+            }
+
+            renderTimeDigits(xmas - now);
+        }
+        updateCountdown();
+        setInterval(updateCountdown, 250);
+
+        // ==========================================
+        // 3. ព្រិលធ្លាក់ទំហំធំជាងមុនបន្តិច លាយជាមួយផ្កាព្រិល ៦ ទិស
+        // ==========================================
+        const canvas = document.getElementById('snowCanvas');
+        const ctx = canvas.getContext('2d');
+        let flakes = [];
+
+        function resizeSnow() {
+            canvas.width = window.innerWidth || document.documentElement.clientWidth || 800;
+            canvas.height = window.innerHeight || document.documentElement.clientHeight || 600;
+        }
+        window.addEventListener('resize', resizeSnow);
+        resizeSnow();
+
+        function initSnowflakes() {
+            const count = Math.max(95, Math.min(155, Math.floor(canvas.width / 8)));
+            flakes = [];
+            for (let i = 0; i < count; i++) {
+                const isCrystal = i % 4 === 0;
+                flakes.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: isCrystal ? (Math.random() * 4.5 + 4.5) : (Math.random() * 2.8 + 1.8),
+                    speedY: Math.random() * 1.1 + 0.4,
+                    speedX: Math.random() * 0.5 - 0.25,
+                    alpha: Math.random() * 0.55 + 0.45,
+                    isCrystal: isCrystal,
+                    angle: Math.random() * Math.PI * 2,
+                    spin: (Math.random() - 0.5) * 0.02
+                });
+            }
+        }
+        initSnowflakes();
+
+        function drawCrystal(x, y, r, angle, strokeStyle) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angle);
+            ctx.strokeStyle = strokeStyle;
+            ctx.lineWidth = 1.5;
+            for (let i = 0; i < 6; i++) {
+                ctx.rotate(Math.PI / 3);
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(0, -r);
+                ctx.moveTo(0, -r * 0.55);
+                ctx.lineTo(-r * 0.28, -r * 0.8);
+                ctx.moveTo(0, -r * 0.55);
+                ctx.lineTo(r * 0.28, -r * 0.8);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        // ==========================================
+        // ព្រិលធ្លាក់ហើយប្រមូលគ្នានៅខាងក្រោម (អូសម្រាមដៃ/mouse ដើម្បីបោស)
+        // ==========================================
+        const pileCanvas = document.getElementById('snowPile');
+        const pileCtx = pileCanvas.getContext('2d');
+        const STEP = 4, PILE_H = 150;
+        let pile = [];
+
+        function resizePile() {
+            const old = pile;
+            pileCanvas.width = window.innerWidth;
+            pileCanvas.height = PILE_H;
+            const n = Math.ceil(pileCanvas.width / STEP) + 1;
+            pile = Array.from({ length: n }, (_, i) => old[i] ?? 14 + Math.sin(i * 0.07) * 5 + Math.sin(i * 0.023) * 6);
+        }
+        window.addEventListener('resize', resizePile);
+        resizePile();
+
+        function addSnow(x, amount, radius) {
+            const c = Math.round(x / STEP);
+            const limit = Math.min(95, window.innerHeight * 0.13);
+            for (let d = -radius; d <= radius; d++) {
+                const i = c + d;
+                if (i < 0 || i >= pile.length) continue;
+                const room = Math.max(0, 1 - pile[i] / limit);
+                pile[i] += amount * room * (1 + Math.cos(Math.PI * d / (radius + 1))) / 2;
+            }
+        }
+
+        function brushSnow(e) {
+            if (e.clientY < window.innerHeight - PILE_H) return;
+            const c = Math.round(e.clientX / STEP);
+            for (let i = Math.max(0, c - 8); i <= Math.min(pile.length - 1, c + 8); i++) pile[i] *= 0.8;
+        }
+        document.addEventListener('pointermove', brushSnow, { passive: true });
+
+        function drawPile() {
+            // ធ្វើឱ្យព្រិលរអិលចុះថ្នមៗ
+            for (let i = 1; i < pile.length - 1; i++) {
+                pile[i] += ((pile[i - 1] + pile[i + 1]) / 2 - pile[i]) * 0.02;
+            }
+            // ព្រិលបន្ថែមតិចៗ ដើម្បីឱ្យឃើញកកើនលឿន
+            addSnow(Math.random() * pileCanvas.width, 1.6, 7);
+
+            pileCtx.clearRect(0, 0, pileCanvas.width, PILE_H);
+            pileCtx.beginPath();
+            pileCtx.moveTo(0, PILE_H);
+            pile.forEach((h, i) => pileCtx.lineTo(i * STEP, PILE_H - h));
+            pileCtx.lineTo(pileCanvas.width + STEP, PILE_H);
+            pileCtx.closePath();
+            const g = pileCtx.createLinearGradient(0, PILE_H - 90, 0, PILE_H);
+            g.addColorStop(0, '#ffffff');
+            g.addColorStop(1, '#cbd5e1');
+            pileCtx.fillStyle = g;
+            pileCtx.fill();
+            pileCtx.strokeStyle = 'rgba(125, 170, 210, 0.55)';
+            pileCtx.lineWidth = 1.5;
+            pileCtx.stroke();
+        }
+
+        function animateSnow() {
+            drawPile();
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let f of flakes) {
+                if (f.isCrystal) {
+                    const crystalColor = isDayInCambodia
+                        ? `rgba(2, 132, 199, ${f.alpha * 0.78})`
+                        : `rgba(255, 255, 255, ${f.alpha})`;
+                    drawCrystal(f.x, f.y, f.size, f.angle, crystalColor);
+                    f.angle += f.spin;
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.size, 0, Math.PI * 2);
+                    ctx.fillStyle = isDayInCambodia
+                        ? `rgba(255, 255, 255, 0.95)`
+                        : `rgba(255, 255, 255, ${f.alpha})`;
+                    if (isDayInCambodia) {
+                        ctx.strokeStyle = 'rgba(14, 165, 233, 0.45)';
+                        ctx.lineWidth = 0.8;
+                        ctx.stroke();
+                    }
+                    ctx.fill();
+                }
+
+                f.y += f.speedY;
+                f.x += f.speedX + Math.sin(f.y * 0.012) * 0.3;
+
+                if (f.y > canvas.height - (pile[Math.round(f.x / STEP)] || 0)) {
+                    addSnow(f.x, f.size * 0.7, 4);
+                    f.y = -6;
+                    f.x = Math.random() * canvas.width;
+                }
+                if (f.x > canvas.width) f.x = 0;
+                if (f.x < 0) f.x = canvas.width;
+            }
+            requestAnimationFrame(animateSnow);
+        }
+        animateSnow();
+
+        document.getElementById('christmasTree').addEventListener('click', () => {
+            const colors = ['#ef4444', '#fbbf24', '#38bdf8', '#f472b6', '#a855f7', '#34d399'];
+            document.querySelectorAll('.tree-light').forEach(bulb => {
+                bulb.setAttribute('fill', colors[Math.floor(Math.random() * colors.length)]);
+            });
+        });
+
+        // ==========================================
+        // 4. ប្រព័ន្ធចាក់ភ្លេង ៣ បទបន្តបន្ទាប់គ្នា (Online & Offline 100%)
+        // ==========================================
+        let audioCtx = null;
+        let isMusicRunning = false;
+        let songIndex = 0;
+        let noteIndex = 0;
+        let timerId = null;
+
+        const freqMap = {
+            'D4': 293.66, 'E4': 329.63, 'F#4': 369.99, 'G4': 392.00, 'A4': 440.00, 'B4': 493.88,
+            'C5': 523.25, 'C#5': 554.37, 'D5': 587.33, 'E5': 659.25, 'F5': 698.46, 'F#5': 739.99, 'G5': 783.99,
+            'R': 0
+        };
+
+        const playlist = [
+            {
+                tempo: 250,
+                notes: [
+                    ['E5', 2], ['E5', 1], ['D5', 2], ['A4', 1], ['E5', 1], ['E5', 1], ['F#5', 1], ['D5', 3],
+                    ['R', 1], ['D5', 1], ['D5', 1], ['C#5', 2], ['A4', 1], ['D5', 1], ['D5', 1], ['E5', 1], ['C#5', 3],
+                    ['R', 1], ['B4', 1], ['C#5', 1], ['D5', 2], ['C#5', 1], ['B4', 1], ['A4', 2], ['B4', 2],
+                    ['E5', 2], ['E5', 1], ['D5', 2], ['A4', 1], ['E5', 1], ['E5', 1], ['F#5', 1], ['D5', 3],
+                    ['R', 1], ['D5', 1], ['E5', 1], ['F#5', 2], ['E5', 1], ['D5', 1], ['C#5', 1], ['B4', 1], ['A4', 3], ['R', 2]
+                ]
+            },
+            {
+                tempo: 210,
+                notes: [
+                    ['E5', 1], ['E5', 1], ['E5', 2],
+                    ['E5', 1], ['E5', 1], ['E5', 2],
+                    ['E5', 1], ['G5', 1], ['C5', 1.5], ['D5', 0.5], ['E5', 4],
+                    ['F5', 1], ['F5', 1], ['F5', 1.5], ['F5', 0.5],
+                    ['F5', 1], ['E5', 1], ['E5', 1], ['E5', 0.5], ['E5', 0.5],
+                    ['E5', 1], ['D5', 1], ['D5', 1], ['E5', 1], ['D5', 2], ['G5', 2],
+                    ['E5', 1], ['E5', 1], ['E5', 2],
+                    ['E5', 1], ['E5', 1], ['E5', 2],
+                    ['E5', 1], ['G5', 1], ['C5', 1.5], ['D5', 0.5], ['E5', 4],
+                    ['F5', 1], ['F5', 1], ['F5', 1.5], ['F5', 0.5],
+                    ['F5', 1], ['E5', 1], ['E5', 1], ['E5', 0.5], ['E5', 0.5],
+                    ['G5', 1], ['G5', 1], ['F5', 1], ['D5', 1], ['C5', 3], ['R', 2]
+                ]
+            },
+            {
+                tempo: 240,
+                notes: [
+                    ['D4', 1], ['G4', 1], ['G4', 0.5], ['A4', 0.5], ['G4', 0.5], ['F#4', 0.5], ['E4', 1], ['E4', 1],
+                    ['E4', 1], ['A4', 1], ['A4', 0.5], ['B4', 0.5], ['A4', 0.5], ['G4', 0.5], ['F#4', 1], ['D4', 1],
+                    ['D4', 1], ['B4', 1], ['B4', 0.5], ['C5', 0.5], ['B4', 0.5], ['A4', 0.5], ['G4', 1], ['E4', 1],
+                    ['D4', 0.5], ['D4', 0.5], ['E4', 1], ['A4', 1], ['F#4', 1], ['G4', 2],
+                    ['D4', 1], ['G4', 1], ['G4', 1], ['G4', 1], ['F#4', 2],
+                    ['F#4', 1], ['G4', 1], ['F#4', 1], ['E4', 1], ['D4', 2],
+                    ['A4', 1], ['B4', 1], ['A4', 0.5], ['A4', 0.5], ['G4', 0.5], ['G4', 0.5], ['D5', 1], ['D4', 1],
+                    ['D4', 0.5], ['D4', 0.5], ['E4', 1], ['A4', 1], ['F#4', 1], ['G4', 3], ['R', 2]
+                ]
+            }
+        ];
+
+        function playTone(freq, durationMs) {
+            if (!freq || !audioCtx) return;
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now);
+
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.18, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + (durationMs / 1000) * 0.92);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start(now);
+            osc.stop(now + (durationMs / 1000));
+        }
+
+        function stepMusic() {
+            clearTimeout(timerId);
+            const song = playlist[songIndex];
+
+            if (noteIndex >= song.notes.length) {
+                noteIndex = 0;
+                songIndex = (songIndex + 1) % playlist.length;
+                timerId = setTimeout(stepMusic, 1000);
+                return;
+            }
+
+            const [noteName, beats] = song.notes[noteIndex];
+            const durationMs = beats * song.tempo;
+
+            if (audioCtx && audioCtx.state === 'running') {
+                playTone(freqMap[noteName], durationMs);
+            }
+
+            noteIndex++;
+            timerId = setTimeout(stepMusic, durationMs);
+        }
+
+        function unlockAndPlayMusic() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            if (audioCtx && audioCtx.state === 'running' && !isMusicRunning) {
+                isMusicRunning = true;
+                stepMusic();
+            }
+        }
+
+        window.addEventListener('load', unlockAndPlayMusic);
+        ['touchstart', 'click', 'keydown', 'scroll'].forEach(evt => {
+            document.addEventListener(evt, unlockAndPlayMusic, { passive: true });
+        });
+
+        // ==========================================
+        // មុខងារថ្មីសម្រាប់បាល់ព្រិល និងផ្ទាំងទី៤តែប៉ុណ្ណោះ
+        // ==========================================
+        (() => {
+            const openButton = document.getElementById('btnOpenSnowGlobe');
+            const globeScreen = document.getElementById('snowGlobeScreen');
+            const thirdScreen = document.getElementById('thirdScreen');
+            const globe = document.getElementById('magicGlobe');
+            const globeWrap = document.getElementById('magicGlobeWrap');
+            const shakeButton = document.getElementById('btnShakeSnowGlobe');
+            const backButton = document.getElementById('btnBackFromSnowGlobe');
+            if (!openButton || !globeScreen || !globe || !globeWrap) return;
+
+            // បង្កើតព្រិលដាច់ដោយឡែកនៅខាងក្នុងកញ្ចក់បាល់
+            for (let i = 0; i < 34; i++) {
+                const flake = document.createElement('span');
+                flake.className = 'globe-flake';
+                flake.style.left = (4 + Math.random() * 92) + '%';
+                flake.style.animationDuration = (3.2 + Math.random() * 5.5) + 's';
+                flake.style.animationDelay = (-Math.random() * 8) + 's';
+                flake.style.setProperty('--drift', ((Math.random() - .5) * 90) + 'px');
+                flake.style.width = flake.style.height = (2 + Math.random() * 5) + 'px';
+                globe.appendChild(flake);
+            }
+
+            function shakeGlobe() {
+                globe.classList.remove('shake');
+                void globe.offsetWidth;
+                globe.classList.add('shake');
+                window.setTimeout(() => globe.classList.remove('shake'), 1200);
+            }
+            function openFourthScreen() {
+                if (!specialGuest) return;
+                thirdScreen.classList.remove('active');
+                globeScreen.classList.add('active');
+            }
+            function returnToThirdScreen() {
+                globeScreen.classList.remove('active');
+                thirdScreen.classList.add('active');
+            }
+
+            openButton.addEventListener('click', openFourthScreen);
+            backButton.addEventListener('click', returnToThirdScreen);
+            shakeButton.addEventListener('click', shakeGlobe);
+            globeWrap.addEventListener('click', shakeGlobe);
+            globeWrap.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    shakeGlobe();
+                }
+            });
+        })();
+
+    </script>
+</body>
+</html>
